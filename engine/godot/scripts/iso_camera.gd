@@ -43,11 +43,20 @@ func setup(world_size: Vector2, radius: float = 0.0) -> void:
 
 func reset() -> void:
 	target = Vector3.ZERO
-	# Mit Fokus-Radius: der Ort soll ~2/3 der Bildhöhe füllen (wie iso.js).
-	# Ohne: die ganze Welt (~65 %).
-	var span: float = focus_radius * 2.0 if focus_radius > 0.0 \
-		else min(max(_world_size.y, 1.0), max(_world_size.x, 1.0))
-	zoom = clamp((BASE_H * 2.0 * 0.65) / max(span, 1.0), MIN_ZOOM, MAX_ZOOM)
+	# Formel 1:1 aus iso.js:
+	#   zoom = min(BASE_H * aspect / (hw*1.35), BASE_H / (hd*1.35))
+	# BASE_H ist dort die sichtbare Höhe bei zoom=1 (nicht die halbe!).
+	# Fokus: Radius (wie meta.focus.radius); sonst halbe Welthöhe
+	var hd: float = focus_radius if focus_radius > 0.0 \
+		else max(_world_size.y * 0.5, 1.0)
+	hd = max(hd, 1.0)
+	var aspect: float = 1.0
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	if vp.y > 0.0:
+		aspect = vp.x / vp.y
+	var hw: float = hd * max(aspect, 0.1)
+	var z: float = min(BASE_H * aspect / (hw * 1.35), BASE_H / (hd * 1.35))
+	zoom = clamp(z, MIN_ZOOM, MAX_ZOOM)
 	rotation_steps = 0
 	_apply()
 

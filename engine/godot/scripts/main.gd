@@ -58,17 +58,17 @@ func _setup_environment() -> void:
 	e.background_mode = Environment.BG_COLOR
 	e.background_color = Color("#eee7d7")
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color("#eaf0f4")
-	e.ambient_light_energy = 1.12
+	e.ambient_light_color = Color("#f2efe6")
+	e.ambient_light_energy = 0.38
 	# Wie im Original-Atlas: ACES-Tonemapping – sonst clippen Sonne+Ambient zu Weiß
 	e.tonemap_mode = Environment.TONE_MAPPER_ACES
-	e.tonemap_exposure = 1.0
+	e.tonemap_exposure = 0.62
 	we.environment = e
 	add_child(we)
 
 	var sun := DirectionalLight3D.new()
 	sun.light_color = Color("#fff1d6")
-	sun.light_energy = 1.62
+	sun.light_energy = 0.55
 	sun.shadow_enabled = true
 	sun.rotation_degrees = Vector3(-58.0, -42.0, 0.0)
 	sun.directional_shadow_max_distance = 5000.0
@@ -145,6 +145,13 @@ func _load_world() -> void:
 	var radius: float = 0.0
 	if focus is Dictionary:
 		radius = float(focus.get("radius", 0.0))
+	else:
+		# Ohne meta.focus: auf die tatsächliche Gebäude-Ausdehnung zoomen
+		var bb: AABB = builder.building_bounds()
+		if bb.size.length() > 0.0:
+			radius = max(bb.size.x, bb.size.z) * 0.5
+			fp = Vector3((bb.position.x + bb.end.x) * 0.5, 0.0, (bb.position.z + bb.end.z) * 0.5)
+			focus = {"lat": 0, "lon": 0, "radius": radius}
 	_radius_for_hud = radius
 	cam_rig.setup(ws, radius)
 	if focus is Dictionary:
@@ -168,10 +175,11 @@ func _load_texture(path: String) -> Texture2D:
 			return res
 	return null
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if cam_rig and tile_manager:
 		tile_manager.update_focus(cam_rig.target)
 		_update_stats()
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:

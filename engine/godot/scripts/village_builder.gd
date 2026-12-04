@@ -141,14 +141,15 @@ func _build_terrain(height: Dictionary, ground_tex: Texture2D = null) -> void:
 	mi.mesh = mesh
 	mi.name = "terrain"
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	# Immer ein Material: mit Bodenbild, sonst beiger Fallback (sonst Grau-Render)
+	# WICHTIG: kein SHADING_MODE_UNSHADED – der WebGL-Build rendert das weiß.
+	# Beleuchtet (Lambert) mit Ambient kommt die Textur/Farbe korrekt an.
 	var mat := StandardMaterial3D.new()
 	if ground_tex != null:
 		mat.albedo_texture = ground_tex
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	else:
 		mat.albedo_color = Color("#dfe3d0")
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.roughness = 1.0
+	mat.metallic = 0.0
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mi.material_override = mat
 	add_child(mi)
@@ -182,6 +183,22 @@ var _building_count: int = 0
 
 func building_count() -> int:
 	return _building_count
+
+## Gesamt-AABB aller Gebäude (Weltkoordinaten).
+func building_bounds() -> AABB:
+	var bb := AABB()
+	if buildings_root == null:
+		return bb
+	var first := true
+	for c in buildings_root.get_children():
+		if c is MeshInstance3D:
+			var a: AABB = (c as MeshInstance3D).get_aabb()
+			if first:
+				bb = a
+				first = false
+			else:
+				bb = bb.merge(a)
+	return bb
 
 func _build_buildings(fc: Dictionary) -> void:
 	buildings_root = Node3D.new()
@@ -272,7 +289,8 @@ func _make_house(pts: Array, props: Dictionary) -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	var bmat := StandardMaterial3D.new()
 	bmat.vertex_color_use_as_albedo = true
-	bmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	bmat.roughness = 1.0
+	bmat.metallic = 0.0
 	bmat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mi.material_override = bmat
 	buildings_root.add_child(mi)
@@ -331,7 +349,7 @@ func _build_roads(roads: Array) -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var rmat := StandardMaterial3D.new()
 		rmat.vertex_color_use_as_albedo = true
-		rmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		rmat.roughness = 1.0
 		mi.material_override = rmat
 		roads_root.add_child(mi)
 

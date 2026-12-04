@@ -15,7 +15,7 @@ Alternative 3D-Engine zu `web/` (Three.js) – **gleiche Daten, mehr Leistung**:
 | Datenbrücke `tools/export_engine_data.py` | ✅ (177 Gebäude, 49 Kacheln getestet) |
 | Overlays `tools/import_overlay.py` | ✅ (GeoJSON/Shapefile → JSON, 36 Dreiecke gerendert) |
 | Web-Export (Godot 4.7.2) | ✅ baut (`index.wasm` + `index.pck`) |
-| **Visueller Feinschliff im Web-Build** | ⚠️ Terrain/Straßen rendern, Gebäude-Sichtbarkeit und Kamera-Perspektive noch nicht final |
+| **Visueller Feinschliff im Web-Build** | ✅ Terrain mit Luftbild, Gebäude mit Dächern, Straßen, Bäume sichtbar |
 
 Der Web-Export ist **deutlich schwerer** als die Three.js-Variante (~39 MB WASM).
 Für den Heimnetz-Betrieb okay, für Mobilfunk zu groß. Deshalb bleibt `web/`
@@ -75,17 +75,33 @@ geladen (Log: `Overlay 'parcels': 36 Dreiecke`).
 | Q / E | um 90° drehen |
 | Esc | beenden |
 
-## Bekannte Baustellen
+## Behobene Web-Build-Fallen (wichtig für Nachbau)
 
-1. **Gebäude-Sichtbarkeit im Web-Build**: Die Meshes existieren (177 Stück,
-   AABB korrekt bei Terrainhöhe), sind aber im Web-Render nicht sichtbar.
-   Vermutlich Kamera-/Frustum-Zusammenspiel mit dem Ortho-Projektions-Reset.
-2. **Kamera-Perspektive**: Elevation/Abstand müssen für kleine Dörfer feiner
-   justiert werden (Hügel verdecken sonst die Sicht).
-3. **Terrain-Textur in der Ferne**: Außerhalb der Bodenbild-Bbox wird das
-   Terrain weiß statt beige (Fallback-Farbe greift nicht überall).
-4. **LoD2**: `lod2.json` wird exportiert, aber im Godot-Builder noch nicht
+Diese Punkte haben viel Zeit gekostet – wer den Build nachbaut, spart sie sich:
+
+1. **`SHADING_MODE_UNSHADED` rendert im Godot-Web-Build WEISS** – Terrain,
+   Gebäude und Overlays waren unsichtbar, weil alles weiß überstrahlte.
+   Lösung: normales Lambert-Material (`roughness 1.0`, keine `shading_mode`).
+2. **Lichtstärke**: Ambient 1.12 + Sonne 1.62 + ACES war ~2,7 → alles clippte.
+   Funktioniert: Ambient **0.38**, Sonne **0.55**, Expo **0.62**.
+3. **`Camera3D.size` bei Ortho ist die VOLLE Höhe** – `BASE_H` aus `iso.js` ist
+   aber die halbe. Formel aus `iso.js` 1:1 übernehmen:
+   `zoom = min(BASE_H*asp/(hw*1.35), BASE_H/(hd*1.35))`, dann `size = 2*BASE_H/zoom`.
+4. **`MeshInstance3D` hat kein `frustum_culled`** – der Property-Fehler brach
+   `_make_house()` mitten ab, Meshes landeten nie im Szenenbaum.
+5. **`camera.current = true`** ist Pflicht, sonst schwarzer Screen.
+6. **VRAM-Texturkompression aus** für Web (`vram_texture_compression/*=false`).
+7. **Browser-Cache**: Godot speichert das `.pck` in IndexedDB (`/userfs`) **und**
+   im HTTP-Cache. Bei Tests immer **neuen Port** oder `?v=<ts>` nehmen – sonst
+   sieht man stundenlang den ersten Build.
+8. **`set_visible()`** überschreibt `Node3D` nativ → `set_layer_visible` nennen.
+
+## Noch offen
+
+1. **LoD2**: `lod2.json` wird exportiert, aber im Godot-Builder noch nicht
    gerendert (nur OSM-typisierte Dächer).
+2. **Tile-Streaming** lädt aktuell nur Verwaltungsdaten; echte Geometrie wird
+   beim Start komplett gebaut (bei sehr großen Dörfern wäre Chunk-Meshing nötig).
+3. **Overlays** rendern farbig, aber ohne Schraffur/Legende.
 
-Diese Punkte sind die nächsten Schritte, wenn die Godot-Variante Produktionsreife
-bekommen soll. Der Three.js-Pfad ist davon **nicht** betroffen und bleibt stabil.
+Der Three.js-Pfad ist von alldem **nicht** betroffen und bleibt der Default.
