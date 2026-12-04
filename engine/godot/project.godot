@@ -1,0 +1,32 @@
+; Godot 4.7-Projekt für DigitalTwinLokal
+; Die Engine liest dieselben JSON-Daten wie die Web-Variante (web/data/).
+; Vorteil gegenüber Three.js: echtes Tile-Streaming beim Fliegen, FRUSTUM-Culling,
+; Shader-Materialien und zusätzliche Overlay-Layer (Parcel/Zoning/FEMA/…).
+
+config_version=5
+
+[application]
+config/name="DigitalTwinLokal"
+config/description="Lokale 3D-/2D-Dorfkarte – Godot-Engine"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://icon.svg"
+
+[display]
+window/size/viewport_width=1440
+window/size/viewport_height=900
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[rendering]
+textures/vram_compression/import_etc2_astc=false
+textures/vram_compression/import_s3tc_bptc=false
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.933, 0.906, 0.843, 1)
+
+[input_devices]
+pointing/emulate_mouse_from_touch=true
+
+[audio]
+driver/enable_input=false

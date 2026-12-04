@@ -1,0 +1,10 @@
+# Godot-Cache und Build-Artefakte
+.godot/
+build/
+data/*.json
+data/*.jpg
+data/*.import
+data/overlays/
+!data/.gitkeep
+*.uid
+*.import
