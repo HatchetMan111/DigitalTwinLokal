@@ -141,15 +141,14 @@ func _build_terrain(height: Dictionary, ground_tex: Texture2D = null) -> void:
 	mi.mesh = mesh
 	mi.name = "terrain"
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	# WICHTIG: kein SHADING_MODE_UNSHADED – der WebGL-Build rendert das weiß.
-	# Beleuchtet (Lambert) mit Ambient kommt die Textur/Farbe korrekt an.
+	# Terrain: Leicht glänzend für nasse Optik, Textur kommt durch Beleuchtung
 	var mat := StandardMaterial3D.new()
 	if ground_tex != null:
 		mat.albedo_texture = ground_tex
 	else:
 		mat.albedo_color = Color("#dfe3d0")
-	mat.roughness = 1.0
-	mat.metallic = 0.0
+	mat.roughness = 0.85
+	mat.metallic = 0.02
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mi.material_override = mat
 	add_child(mi)

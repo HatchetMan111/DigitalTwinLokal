@@ -11,7 +11,7 @@ const MAP_PAD := 420.0
 const MIN_ZOOM := 0.75
 const MAX_ZOOM := 55.0
 const AZ := 0.6124
-const EL := 0.86   # steiler, damit Hügel die Sicht nicht verdecken
+const EL := 0.95   # steiler, damit Hügel die Sicht nicht verdecken
 
 var camera: Camera3D
 var target: Vector3 = Vector3.ZERO
@@ -86,7 +86,7 @@ func _apply() -> void:
 	_clamp_target()
 	var az: float = AZ + rotation_steps * (PI / 2.0)
 	var dir: Vector3 = Vector3(sin(az) * cos(EL), sin(EL), cos(az) * cos(EL)).normalized()
-	var dist: float = max(_world_size.length() * 2.2, 3000.0)
+	var dist: float = max(_world_size.length() * 2.5, 3500.0)
 	global_position = target + dir * dist
 	look_at(target, Vector3.UP)
 
