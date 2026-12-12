@@ -59,6 +59,25 @@ func _init() -> void:
 	ok = ok and left != right
 	tm2.free()
 
+	# 6) Framing: Gebäudekern muss existieren und kleiner als die Welt sein
+	var Builder: GDScript = load("res://scripts/village_builder.gd")
+	var vb: Node = Builder.new()
+	vb.village = village
+	vb.setup_projection()
+	var height: Variant = _read("res://data/height.json")
+	vb.build({
+		"village": village,
+		"height": height if height is Dictionary else {},
+		"buildings": buildings if buildings is Dictionary else {},
+		"roads": [], "places": [], "ground_tex": null,
+	})
+	var core: Rect2 = vb.building_core_bounds()
+	print("  ✔ Gebäudekern: %.0f × %.0f m (Welt %.0f × %.0f)" % [
+		core.size.x, core.size.y, ws.x, ws.y])
+	ok = ok and core.size.x > 50.0 and core.size.y > 50.0 \
+		and core.size.x <= ws.x and core.size.y <= ws.y
+	vb.free()
+
 	_finish(ok)
 
 func _read(path: String) -> Variant:

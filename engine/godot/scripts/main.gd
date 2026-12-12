@@ -137,25 +137,23 @@ func _load_world() -> void:
 		"ground_tex": ground_tex,
 	})
 
-	# Kamera: Fokus aus meta (sonst Gesamtansicht)
-	var focus: Variant = village.get("focus", null)
-	var fp := Vector3.ZERO
-	if focus is Dictionary:
-		fp = builder.project(float(focus.get("lat", 0)), float(focus.get("lon", 0)))
-	var radius: float = 0.0
-	if focus is Dictionary:
-		radius = float(focus.get("radius", 0.0))
+	# Kamera-Framing: Der Gebäudekern füllt das Bild (wie in der Referenzkarte),
+	# statt die ganze Welt (2,5 km) klein zu zeigen. Fallback: meta.focus.
+	cam_rig.setup(ws, 0.0)
+	var core: Rect2 = builder.building_core_bounds()
+	if core.size.x > 0.0 and core.size.y > 0.0:
+		var center: Vector2 = core.get_center()
+		cam_rig.fit_bounds(Vector3(center.x, 0.0, center.y), core.size, 0.97)
+		_radius_for_hud = max(core.size.x, core.size.y) * 0.5
+		print("Framing: Gebäudekern %.0f × %.0f m bei (%.0f, %.0f)" % [
+			core.size.x, core.size.y, center.x, center.y])
 	else:
-		# Ohne meta.focus: auf die tatsächliche Gebäude-Ausdehnung zoomen
-		var bb: AABB = builder.building_bounds()
-		if bb.size.length() > 0.0:
-			radius = max(bb.size.x, bb.size.z) * 0.5
-			fp = Vector3((bb.position.x + bb.end.x) * 0.5, 0.0, (bb.position.z + bb.end.z) * 0.5)
-			focus = {"lat": 0, "lon": 0, "radius": radius}
-	_radius_for_hud = radius
-	cam_rig.setup(ws, radius)
-	if focus is Dictionary:
-		cam_rig.focus_point(fp)
+		var focus: Variant = village.get("focus", null)
+		if focus is Dictionary:
+			var fp: Vector3 = builder.project(float(focus.get("lat", 0)), float(focus.get("lon", 0)))
+			_radius_for_hud = float(focus.get("radius", 0.0))
+			cam_rig.setup(ws, _radius_for_hud)
+			cam_rig.focus_point(fp)
 	cam_rig.set_ground_height(builder.sample_height(cam_rig.target.x, cam_rig.target.z))
 
 	_load_overlays(bbox)

@@ -199,6 +199,36 @@ func building_bounds() -> AABB:
 				bb = bb.merge(a)
 	return bb
 
+## Robuste Kern-Ausdehnung der Gebäude (XZ als Rect2): 8.–92. Perzentil der
+## Gebäude-Mittelpunkte, plus Randpuffer. Einzelne Außenhöfe/Rechenfehler
+## blähen das Framing nicht auf – der sichtbare Ort füllt das Bild.
+func building_core_bounds() -> Rect2:
+	if buildings_root == null or buildings_root.get_child_count() == 0:
+		return Rect2()
+	var xs: Array = []
+	var zs: Array = []
+	for c in buildings_root.get_children():
+		if c is MeshInstance3D:
+			var ctr: Vector3 = (c as MeshInstance3D).get_aabb().get_center()
+			xs.append(ctr.x)
+			zs.append(ctr.z)
+	if xs.is_empty():
+		return Rect2()
+	xs.sort()
+	zs.sort()
+	var lo: int = mini(int(xs.size() * 0.08), xs.size() - 1)
+	var hi_x: int = maxi(int(xs.size() * 0.92), lo)
+	var hi_z: int = maxi(int(zs.size() * 0.92), lo)
+	var x0: float = float(xs[lo])
+	var x1: float = float(xs[hi_x])
+	var z0: float = float(zs[lo])
+	var z1: float = float(zs[hi_z])
+	# Puffer: halbe typische Hausgröße + 5 % der Ausdehnung
+	var pad_x: float = (x1 - x0) * 0.05 + 12.0
+	var pad_z: float = (z1 - z0) * 0.05 + 12.0
+	return Rect2(Vector2(x0 - pad_x, z0 - pad_z),
+		Vector2(max(x1 - x0 + pad_x * 2.0, 1.0), max(z1 - z0 + pad_z * 2.0, 1.0)))
+
 func _build_buildings(fc: Dictionary) -> void:
 	buildings_root = Node3D.new()
 	buildings_root.name = "buildings"
@@ -224,10 +254,11 @@ func _build_buildings(fc: Dictionary) -> void:
 		_make_house(pts, props)
 
 func _make_house(pts: Array, props: Dictionary) -> void:
-	# Wandhöhe + Dachneigung grob aus Gebäudetyp/Fläche
+	# Wandhöhe + Dachneigung grob aus Gebäudetyp/Fläche (leicht überhöht,
+	# damit die Häuser im Kartenmaßstab als 3D-Körper lesbar bleiben)
 	var area: float = _poly_area(pts)
-	var wall_h: float = clamp(sqrt(max(area, 20.0)) * 0.34, 2.6, 12.0)
-	var roof_h: float = clamp(wall_h * 0.55, 1.0, 6.2)
+	var wall_h: float = clamp(sqrt(max(area, 20.0)) * 0.42, 3.0, 14.0)
+	var roof_h: float = clamp(wall_h * 0.62, 1.2, 7.0)
 	var roof_col := _roof_color(str(props.get("osm_id", "0")))
 	var wall_col := Color("#f0e6d2")
 
