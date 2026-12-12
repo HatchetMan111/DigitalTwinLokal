@@ -375,12 +375,19 @@ function buildGround() {
   base.receiveShadow = true;
   S.scene.add(base);
 
-  new THREE.TextureLoader().load('data/scene/ground.jpg', (tex) => {
+  // Echte Satellitendaten als Boden (ortho.jpg, ungestylized) – Fallback:
+  // das gemalte ground.jpg, dann die Fallback-Farbe.
+  const tl = new THREE.TextureLoader();
+  const applyTex = (tex) => {
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = S.renderer.capabilities.getMaxAnisotropy();
     mat.map = tex;
     mat.needsUpdate = true;
-  }, undefined, () => { mat.color.set(0x8f9a74); });
+  };
+  const fallbackColor = () => { mat.color.set(0x8f9a74); };
+  tl.load('data/scene/ortho.jpg', applyTex, undefined, () => {
+    tl.load('data/scene/ground.jpg', applyTex, undefined, fallbackColor);
+  });
 }
 
 function polyArea(pts) {

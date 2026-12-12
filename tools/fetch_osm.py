@@ -292,7 +292,10 @@ def main():
                     d = seg_dist(p, st["xy"][i], st["xy"][i + 1])
                     if d < best_d:
                         best_d, best_name = d, st["name"]
-        ring = pts + [pts[0]]
+        # GeoJSON-Standard: [lon, lat] – iso.js, build_lod2.py und die
+        # Godot-Engine erwarten diese Reihenfolge (intern bleibt pts [lat, lon]).
+        ring = [[lo_, la_] for la_, lo_ in pts]
+        ring.append(ring[0])
 
         buildings.append({
             "type": "Feature",

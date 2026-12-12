@@ -115,7 +115,12 @@ func _load_world() -> void:
 	if height == null:
 		height = _read_json(data_dir + "scene/height.json")
 
-	var ground_tex := _load_texture(data_dir + "ground.jpg")
+	# Echte Satellitendaten (ortho.jpg) als Boden – Fallback: gemaltes ground.jpg
+	var ground_tex := _load_texture(data_dir + "ortho.jpg")
+	if ground_tex == null:
+		ground_tex = _load_texture(data_dir + "scene/ortho.jpg")
+	if ground_tex == null:
+		ground_tex = _load_texture(data_dir + "ground.jpg")
 	if ground_tex == null:
 		ground_tex = _load_texture(data_dir + "scene/ground.jpg")
 	_tex_ok = ground_tex != null
@@ -143,7 +148,7 @@ func _load_world() -> void:
 	var core: Rect2 = builder.building_core_bounds()
 	if core.size.x > 0.0 and core.size.y > 0.0:
 		var center: Vector2 = core.get_center()
-		cam_rig.fit_bounds(Vector3(center.x, 0.0, center.y), core.size, 0.97)
+		cam_rig.fit_bounds(Vector3(center.x, 0.0, center.y), core.size, 1.0)
 		_radius_for_hud = max(core.size.x, core.size.y) * 0.5
 		print("Framing: Gebäudekern %.0f × %.0f m bei (%.0f, %.0f)" % [
 			core.size.x, core.size.y, center.x, center.y])

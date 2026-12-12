@@ -169,6 +169,16 @@ def main():
     with open(os.path.join(args.out, "tiles.json"), "w", encoding="utf-8") as f:
         json.dump(tiles, f, ensure_ascii=False, indent=1)
 
+    # Szene-Assets 1:1 mitkopieren: echte Satellitendaten (ortho.jpg, bevorzugt),
+    # gemaltes ground.jpg (Fallback) und das Höhenraster height.json.
+    import shutil
+    scene_src = os.path.join(src, "scene")
+    for asset in ("ortho.jpg", "ground.jpg", "height.json"):
+        p = os.path.join(scene_src, asset)
+        if os.path.exists(p):
+            shutil.copy2(p, os.path.join(args.out, asset))
+            print("  Asset kopiert: %s" % asset)
+
     print("Engine-Daten geschrieben nach %s" % args.out)
     print("  Gebäude: %d | Straßen: %d | Orte: %d" % (len(feats), len(roads), len(places)))
     print("  Tile-Index: %d × %d = %d Kacheln à %.0f m"
