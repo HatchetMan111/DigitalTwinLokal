@@ -72,7 +72,8 @@ func zoom_by(factor: float) -> void:
 ## Die projizierte Fläche wird exakt gegen die Viewport-Größe gerechnet:
 ##   Breite  = dx*|cos(AZ)| + dz*|sin(AZ)|
 ##   Höhe    = sin(EL) * (dx*|sin(AZ)| + dz*|cos(AZ)|)
-## Sichtbare Höhe = max(proj_h/fill_h, proj_w/(fill_w*aspect)).
+## Sichtbare Höhe = max(proj_h/fill, proj_w/(1.35*aspect)) – höhen-getrieben,
+## damit der Ortskern das Bild randlos füllt (Seiten werden angeschnitten).
 func fit_bounds(center: Vector3, size_xz: Vector2, fill: float = 0.84) -> void:
 	_fit_size_xz = Vector2(max(size_xz.x, 1.0), max(size_xz.y, 1.0))
 	_fit_fill = clamp(fill, 0.3, 1.0)
@@ -92,8 +93,11 @@ func _fit_visible_height() -> float:
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 	if vp.y > 0.0:
 		aspect = vp.x / vp.y
+	# Höhen-getrieben framen: Der Ortskern soll die Bildhöhe füllen (wie die
+	# Referenzkarte, randlos). Die Iso-Raute wird seitlich angeschnitten
+	# (max. 35 % Überstand), statt oben/unten Creme-Ränder zu lassen.
 	var need_h: float = proj_h / _fit_fill
-	var need_w: float = proj_w / (1.0 * max(aspect, 0.1))
+	var need_w: float = proj_w / (1.35 * max(aspect, 0.1))
 	return max(need_h, need_w)
 
 ## Ziel setzen (z. B. Dorfmitte aus meta.focus).

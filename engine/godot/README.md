@@ -16,7 +16,7 @@ Alternative 3D-Engine zu `web/` (Three.js) – **gleiche Daten, mehr Leistung**:
 | Overlays `tools/import_overlay.py` | ✅ (GeoJSON/Shapefile → JSON, 36 Dreiecke gerendert) |
 | Web-Export (Godot 4.7.2) | ✅ baut (`index.wasm` + `index.pck`) |
 | **Visueller Feinschliff im Web-Build** | ✅ Terrain mit Luftbild, Gebäude mit Dächern, Straßen, Bäume sichtbar |
-| **Start-Framing (randlos wie die Referenzkarte)** | ✅ Gebäudekern (8.–92. Perzentil) füllt 97 % der Bildhöhe; gemessen: Creme-Rand nur noch ~13 % (HUD), Dach-Pixel +30 % |
+| **Start-Framing (randlos wie die Referenzkarte)** | ✅ Gebäudekern (8.–92. Perzentil) füllt die Bildhöhe (höhen-getrieben, Seiten angeschnitten); gemessen: Terrain 100 % × 100 % des Bildes |
 | **Echte Satellitendaten als Boden** | ✅ Terrain nutzt `ortho.jpg` (Esri, ungestylized) statt des Aquarell-`ground.jpg`; gemessen an einem echten Testdorf (dessen Daten nicht im Repo landen): 95k Farben, Creme-Rand 1,1 % |
 
 Der Web-Export ist **deutlich schwerer** als die Three.js-Variante (~39 MB WASM).
@@ -28,7 +28,7 @@ Für den Heimnetz-Betrieb okay, für Mobilfunk zu groß. Deshalb bleibt `web/`
 Die Kamera fährt **nicht** auf die ganze Welt (2,5 km) heraus, sondern rahmenneutral
 auf den **Gebäudekern**: `building_core_bounds()` nimmt das 8.–92. Perzentil der
 Gebäude-Mittelpunkte (+ Puffer) und `IsoCamera.fit_bounds()` rechnet die projizierte
-Fläche exakt gegen den Viewport (97 % Füllung, randlos wie die Referenzkarte).
+Fläche exakt gegen den Viewport (höhen-getrieben, randlos wie die Referenzkarte).
 Manuelles Zoomen (Scroll) beendet das Auto-Framing; `reset()` ohne Fit nutzt die
 Original-Formel aus `iso.js`.
 
