@@ -8,7 +8,7 @@ als Dateien im Projekt.
 
 ![Demo](docs/screenshots/demo-desktop.jpg)
 
-*Die Demo „Musterhausen“ ist vollständig frei erfunden (Namen, Geometrien, Bild).*
+*Vorschau: Render eines echten Dorfes aus OpenStreetMap- und Esri-Satellitendaten (Godot-Engine, Höhenmodell AWS-Terrarium). Die mitgelieferten Demo-Daten („Musterhausen“) sind dagegen vollständig frei erfunden (Namen, Geometrien, Bild) — echte Ortsdaten entstehen erst lokal beim Bau deines Dorfes und landen nie im Repo.*
 
 ---
 
