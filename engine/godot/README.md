@@ -17,7 +17,7 @@ Alternative 3D-Engine zu `web/` (Three.js) – **gleiche Daten, mehr Leistung**:
 | Web-Export (Godot 4.7.2) | ✅ baut (`index.wasm` + `index.pck`) |
 | **Visueller Feinschliff im Web-Build** | ✅ Terrain mit Luftbild, Gebäude mit Dächern, Straßen, Bäume sichtbar |
 | **Start-Framing (randlos wie die Referenzkarte)** | ✅ Gebäudekern (8.–92. Perzentil) füllt 97 % der Bildhöhe; gemessen: Creme-Rand nur noch ~13 % (HUD), Dach-Pixel +30 % |
-| **Echte Satellitendaten als Boden** | ✅ Terrain nutzt `ortho.jpg` (Esri, ungestylized) statt des Aquarell-`ground.jpg`; gemessen an Wessobrunn: 95k Farben, Creme-Rand 1,1 % |
+| **Echte Satellitendaten als Boden** | ✅ Terrain nutzt `ortho.jpg` (Esri, ungestylized) statt des Aquarell-`ground.jpg`; gemessen an einem echten Testdorf (dessen Daten nicht im Repo landen): 95k Farben, Creme-Rand 1,1 % |
 
 Der Web-Export ist **deutlich schwerer** als die Three.js-Variante (~39 MB WASM).
 Für den Heimnetz-Betrieb okay, für Mobilfunk zu groß. Deshalb bleibt `web/`

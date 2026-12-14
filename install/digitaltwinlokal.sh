@@ -12,7 +12,7 @@
 #    bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/DigitalTwinLokal/main/install/digitaltwinlokal.sh)"
 #
 #  Eigenes Heimatdorf direkt mitinstallieren:
-#    .../install/digitaltwinlokal.sh --dorf "Wessobrunn" --radius 1500
+#    .../install/digitaltwinlokal.sh --dorf "Dein Dorf" --radius 1500
 #
 #  Nachträglich weitere Dörfer hinzufügen (beliebig oft):
 #    .../install/digitaltwinlokal.sh --dorf "Nachbardorf"
@@ -216,9 +216,9 @@ Use Cases:
        ${ONE_LINER}
      Ohne Flags fragt der Installer interaktiv nach Ort + PLZ + Radius.
   2) Eigenes Heimatdorf vollautomatisch erstellen (OSM + Höhen + Luftbild):
-       ${ONE_LINER} --dorf "Dein Dorf" --zip 82405
-       ${ONE_LINER} --dorf "Dein Dorf" --zip 82405 --radius 2000
-       ${ONE_LINER} --zip 82405            (Ortsname wird aus der PLZ aufgelöst)
+       ${ONE_LINER} --dorf "Dein Dorf" --zip 12345
+       ${ONE_LINER} --dorf "Dein Dorf" --zip 12345 --radius 2000
+       ${ONE_LINER} --zip 12345            (Ortsname wird aus der PLZ aufgelöst)
        ${ONE_LINER} --bbox 11.49,48.09,11.54,48.13 --title "Mein Gebiet"
      Die PLZ macht die Ortssuche eindeutig (viele Dörfer heißen gleich).
   3) Weitere Dörfer hinzufügen (mehrfach aufrufbar, landen im Dorfregal):

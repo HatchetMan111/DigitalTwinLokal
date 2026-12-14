@@ -188,7 +188,7 @@ def main():
                 raise SystemExit("--name oder --zip oder --bbox oder --lat/--lon angeben")
             args.lat, args.lon, disp = geocode(args.name, args.zip, args.country)
             # Ortsteil aus display_name: erstes Stück, das nicht die PLZ selbst ist
-            # (bei PLZ-only-Suche beginnt der Name z. B. mit "82405, Wessobrunn, …")
+            # (bei PLZ-only-Suche beginnt der Name z. B. mit "12345, Beispielort, …")
             for _part in disp.split(","):
                 _part = _part.strip()
                 if _part and not _part.isdigit() and _part != args.zip.strip():
